@@ -1,197 +1,91 @@
+"""مولّد تلقائياً — مكتبة hijri لـ APL.
+
+مكتبة hijri: التاريخ الهجري والميلادي بالعربي.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية hijridate، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
 """
-APL - hijri: التاريخ الهجري والميلادي.
 
-    هجري_اليوم()                        (1448, 6, 19)
-    هجري_من_ميلادي(2026, 11, 30)        (1448, 6, 19)
-    ميلادي_من_هجري(1445, 9, 1)          تاريخ ميلادي: 2024-03-11
-    نسّق_هجري(1448, 6, 19)              "19 جمادى الآخرة 1448 هـ"
-    اسم_شهر_هجري(9)                     "رمضان"
-    عدد_ايام_شهر_هجري(1445, 9)          29 أو 30
+import re
 
-نوعين من التقويم (الكلمة المفتاحية نوع=):
-    نوع="ام_القرى"   (الافتراضي) تقويم أم القرى الرسمي من جداول منشورة، من 1343 لـ 1500 هـ
-                      (1924-08-01 لـ 2077-11-16 م). بره المدى بيطلع خطأ واضح.
-    نوع="جدولي"      حسابي سريع بدون بيانات ومن غير حدود، ممكن يفرق يوم عن الرؤية.
-    مثال: هجري_من_ميلادي(2026, 11, 30, نوع="جدولي")
+HIJRI_FUNCS = {
+    "hijri_كونفيرت_جريجوريان": "hijridate.convert.Gregorian",
+    "hijri_كونفيرت_جريجوريان_إلى_جوليان": "hijridate.convert.Gregorian.to_julian",
+    "hijri_كونفيرت_جريجوريان_إلى_هيجري": "hijridate.convert.Gregorian.to_hijri",
+    "hijri_كونفيرت_جريجوريان_داتيتوبل": "hijridate.convert.Gregorian.datetuple",
+    "hijri_كونفيرت_جريجوريان_دميفورمات": "hijridate.convert.Gregorian.dmyformat",
+    "hijri_كونفيرت_جريجوريان_شهر_اسم": "hijridate.convert.Gregorian.month_name",
+    "hijri_كونفيرت_جريجوريان_فرومدات": "hijridate.convert.Gregorian.fromdate",
+    "hijri_كونفيرت_جريجوريان_نوتاتيون": "hijridate.convert.Gregorian.notation",
+    "hijri_كونفيرت_جريجوريان_يوم_اسم": "hijridate.convert.Gregorian.day_name",
+    "hijri_كونفيرت_هيجري": "hijridate.convert.Hijri",
+    "hijri_كونفيرت_هيجري_إلى_جريجوريان": "hijridate.convert.Hijri.to_gregorian",
+    "hijri_كونفيرت_هيجري_إلى_جوليان": "hijridate.convert.Hijri.to_julian",
+    "hijri_كونفيرت_هيجري_تودي": "hijridate.convert.Hijri.today",
+    "hijri_كونفيرت_هيجري_داتيتوبل": "hijridate.convert.Hijri.datetuple",
+    "hijri_كونفيرت_هيجري_دميفورمات": "hijridate.convert.Hijri.dmyformat",
+    "hijri_كونفيرت_هيجري_سنة_طول": "hijridate.convert.Hijri.year_length",
+    "hijri_كونفيرت_هيجري_شهر_اسم": "hijridate.convert.Hijri.month_name",
+    "hijri_كونفيرت_هيجري_شهر_طول": "hijridate.convert.Hijri.month_length",
+    "hijri_كونفيرت_هيجري_فروميسوفورمات": "hijridate.convert.Hijri.fromisoformat",
+    "hijri_كونفيرت_هيجري_نوتاتيون": "hijridate.convert.Hijri.notation",
+    "hijri_كونفيرت_هيجري_ويكدي": "hijridate.convert.Hijri.weekday",
+    "hijri_كونفيرت_هيجري_يسوفورمات": "hijridate.convert.Hijri.isoformat",
+    "hijri_كونفيرت_هيجري_يسويكدي": "hijridate.convert.Hijri.isoweekday",
+    "hijri_كونفيرت_هيجري_يوم_اسم": "hijridate.convert.Hijri.day_name",
+    "hijri_لوكاليس_ارابيك_لغة": "hijridate.locales.ArabicLocale",
+    "hijri_لوكاليس_بينجالي_لغة": "hijridate.locales.BengaliLocale",
+    "hijri_لوكاليس_توركيش_لغة": "hijridate.locales.TurkishLocale",
+    "hijri_لوكاليس_جلب_لغة": "hijridate.locales.get_locale",
+    "hijri_لوكاليس_لغة": "hijridate.locales.Locale",
+    "hijri_لوكاليس_لغة_جريجوريان_شهر_اسم": "hijridate.locales.Locale.gregorian_month_name",
+    "hijri_لوكاليس_لغة_شهر_اسم": "hijridate.locales.Locale.month_name",
+    "hijri_لوكاليس_لغة_يوم_اسم": "hijridate.locales.Locale.day_name",
+    "hijri_لوكاليس_ينجليش_لغة": "hijridate.locales.EnglishLocale",
+    "hijri_هيلبيرس_ترتيبي_إلى_جدن": "hijridate.helpers.ordinal_to_jdn",
+    "hijri_هيلبيرس_جدن_إلى_ترتيبي": "hijridate.helpers.jdn_to_ordinal",
+    "hijri_هيلبيرس_جدن_إلى_رجد": "hijridate.helpers.jdn_to_rjd",
+    "hijri_هيلبيرس_رجد_إلى_جدن": "hijridate.helpers.rjd_to_jdn",
+}
 
-مصدر بيانات أم القرى: حزمة hijridate (حقوق: Mohammed Alshehri، رخصة MIT)، المبنية على
-جداول أم القرى المنشورة ومقارنات KACST. https://github.com/dralshehri/hijridate
-الجداول هنا مضغوطة كأطوال شهور. تفاصيل الرخصة في ملف THIRD_PARTY.md.
+HIJRI_CONSTS = {
+    "hijri_ومالكورا_HIJRI_وفسيت": "hijridate.ummalqura.HIJRI_OFFSET",
+}
 
-ملاحظة على الجدولي: ده التقويم الحسابي. ممكن يختلف يوم واحد عن الرؤية الفعلية
-أو عن تقويم أم القرى، فمتعتمدش عليه في موعد شرعي (رمضان، العيد) من غير تأكيد.
-"""
-import datetime as _dt
-import math as _math
-
-_MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
-           "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"]
-_UQ_FIRST_YEAR = 1343
-_UQ_LAST_YEAR = 1500
-_UQ_FIRST_RJD = 23999     # Reduced Julian Day (JDN - 2400000) of 1 Muharram 1343
-_UQ_LENGTHS = "".join((   # one char per month from 1343-01: 9=29 days, 0=30, 8=28, 1=31 (old tables)
-    "090090008000990909090909090919080090990090099009990090090099090909009918090909000810909099090090"
-    "090909990090090909090909090090900990909090090909090909090090990909009909090909090900009099099009"
-    "000909909909090909090900090909090909090909090909090909090900090909080009090909090900090909090909"
-    "090909090909090909090900090909009009090909090909090990909000909090990900909090909090090909009900"
-    "090909099009909900090909099090900900090909090909909090909090090909090909090090990909090090099090"
-    "909009090909090909090909090099090009009909090900990909090900900909090909090909090900090909009099"
-    "090909090900990909090900090999090900090909099009090090990909090009099090909009090909090909009090"
-    "909090909009009099090900909090990909000909099090900090909909900900090990990090090909090909090090"
-    "909090909090090909099090090090909909090009090990909009009099099009000909909900900900990990900090"
-    "909099090090090909099090090900909099090900090909909090090090909909000090990999000090099099900090"
-    "090909909090090090990909090090900909909090090090990909009009099099000900909909900900900990909090"
-    "900909090990900090909099090090090909909090090099090909090090909090909090090099090990090009909909"
-    "090009090990909000909099090900900909909090900909090909090900909009909090900090990990900090099099"
-    "090009090909909009009090990909009009090990909009009099090909000909909090900099090909900090909090"
-    "990090900909099090900090909909900900090990990090009099099009009090909900909009090909090909090090"
-    "909909009009090990909000909099099000090909909090090090990909090090909090990090090099099009090009"
-    "909909009009090909909009090090990909009009099090909000909909909000900990990900900099099090090090"
-    "909909090090900990909090900900909909090090090990990090009099099009009009909900909000990909090900"
-    "909090990900900909099090900090909909090090090990909090090900990909090090099090990090009909909090"
-    "009090990909000909099090900900990909090900909090909090909009009909909000"
-))
-_UQ_DIGIT = {"8": 28, "9": 29, "0": 30, "1": 31}
-_uq_starts = []
-_EPOCH = 1948439          # chosen so that 1 محرم 1 هـ is JDN 1948440
-_ORD_TO_JDN = 1721425     # date.toordinal() + this = Julian day number
-
-
-def _to_jdn(year, month, day):
-    return day + _math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + (3 + 11 * year) // 30 + _EPOCH
-
-
-def _from_jdn(jdn):
-    year = (30 * (jdn - _EPOCH) + 10646) // 10631
-    while _to_jdn(year, 1, 1) > jdn:        # the estimate can be one year off at a boundary
-        year -= 1
-    while _to_jdn(year + 1, 1, 1) <= jdn:
-        year += 1
-    month = 12
-    while month > 1 and _to_jdn(year, month, 1) > jdn:
-        month -= 1
-    return year, month, jdn - _to_jdn(year, month, 1) + 1
-
-
-_UMM = "ام_القرى"
-_TAB = "جدولي"
-
-
-def _kind(نوع):
-    if نوع in (_UMM, "أم_القرى", "ummalqura"):
-        return _UMM
-    if نوع in (_TAB, "tabular"):
-        return _TAB
-    raise ValueError('نوع التقويم: "ام_القرى" أو "جدولي"')
-
-
-def _starts():
-    """First JDN of every month in the Umm al-Qura table (one extra entry at the end)."""
-    if not _uq_starts:
-        day = _UQ_FIRST_RJD + 2400000
-        _uq_starts.append(day)
-        for ch in _UQ_LENGTHS:
-            day += _UQ_DIGIT[ch]
-            _uq_starts.append(day)
-    return _uq_starts
-
-
-def _out_of_range():
-    return ValueError("التاريخ بره مدى أم القرى (1343 لـ 1500 هـ، يعني 1924-08-01 لـ 2077-11-16 م). "
-                      'استخدم نوع="جدولي" لأي تاريخ تاني')
-
-
-def _month_jdn(year, month, kind):
-    """JDN of the first day of a Hijri month, and the day after its last day."""
-    if kind == _TAB:
-        return _to_jdn(year, month, 1), _to_jdn(year + (month == 12), 1 if month == 12 else month + 1, 1)
-    if not (_UQ_FIRST_YEAR <= year <= _UQ_LAST_YEAR):
-        raise _out_of_range()
-    index = (year - _UQ_FIRST_YEAR) * 12 + month - 1
-    starts = _starts()
-    return starts[index], starts[index + 1]
-
-
-def _check(year, month, day, kind):
-    if not (1 <= month <= 12):
-        raise ValueError("رقم الشهر الهجري من 1 لـ 12")
-    first, after = _month_jdn(year, month, kind)
-    if not (1 <= day <= after - first):
-        raise ValueError("اليوم %d مش موجود في الشهر %d من سنة %d هـ" % (day, month, year))
-    return first + day - 1
-
-
-def _from_any(jdn, kind):
-    if kind == _TAB:
-        return _from_jdn(jdn)
-    starts = _starts()
-    if not (starts[0] <= jdn < starts[-1]):
-        raise _out_of_range()
-    from bisect import bisect_right
-    index = bisect_right(starts, jdn) - 1
-    return _UQ_FIRST_YEAR + index // 12, index % 12 + 1, jdn - starts[index] + 1
-
-
-def عدد_ايام_شهر_هجري(سنة, شهر, نوع=_UMM):
-    """عدد أيام الشهر: 29 أو 30 (وفي جداول أم القرى القديمة ممكن 28 أو 31)."""
-    kind = _kind(نوع)
-    if not (1 <= شهر <= 12):
-        raise ValueError("رقم الشهر الهجري من 1 لـ 12")
-    first, after = _month_jdn(سنة, شهر, kind)
-    return after - first
-
-
-def هجري_من_ميلادي(سنة, شهر=None, يوم=None, نوع=_UMM):
-    """(سنة, شهر, يوم) هجري. ممكن تدّيها تاريخ جاهز: هجري_من_ميلادي(تاريخ)."""
-    day = سنة if isinstance(سنة, _dt.date) else _dt.date(سنة, شهر, يوم)
-    return _from_any(day.toordinal() + _ORD_TO_JDN, _kind(نوع))
-
-
-def ميلادي_من_هجري(سنة, شهر, يوم, نوع=_UMM):
-    """التاريخ الميلادي (datetime.date)."""
-    return _dt.date.fromordinal(_check(سنة, شهر, يوم, _kind(نوع)) - _ORD_TO_JDN)
-
-
-def هجري_اليوم(نوع=_UMM):
-    return هجري_من_ميلادي(_dt.date.today(), نوع=نوع)
-
-
-def اسم_شهر_هجري(رقم):
-    if not (1 <= رقم <= 12):
-        raise ValueError("رقم الشهر الهجري من 1 لـ 12")
-    return _MONTHS[رقم - 1]
-
-
-def نسّق_هجري(سنة, شهر=None, يوم=None, نوع=_UMM):
-    """"19 جمادى الآخرة 1448 هـ". ممكن تدّيها الثلاثية اللي رجعت من هجري_من_ميلادي."""
-    if isinstance(سنة, tuple):
-        سنة, شهر, يوم = سنة
-    _check(سنة, شهر, يوم, _kind(نوع))
-    return "%d %s %d هـ" % (يوم, _MONTHS[شهر - 1], سنة)
-
-
-def مدى_ام_القرى():
-    """أول وآخر تاريخ مدعوم في أم القرى: ((سنة, شهر, يوم) هجري, تاريخ ميلادي) للأول والآخر."""
-    starts = _starts()
-    first, last = starts[0] - _ORD_TO_JDN, starts[-1] - 1 - _ORD_TO_JDN
-    return ((_UQ_FIRST_YEAR, 1, 1), _dt.date.fromordinal(first)), \
-           ((_UQ_LAST_YEAR, 12, _UQ_DIGIT[_UQ_LENGTHS[-1]]), _dt.date.fromordinal(last))
-
-
-HIJRI_FUNCS = {n: "_apl_hijri." + n for n in (
-    "مدى_ام_القرى", "عدد_ايام_شهر_هجري", "هجري_من_ميلادي", "ميلادي_من_هجري", "هجري_اليوم", "اسم_شهر_هجري", "نسّق_هجري")}
-HIJRI_PATTERN = r"(?<![\w.\u0600-\u06FF])(" + "|".join(sorted(HIJRI_FUNCS, key=len, reverse=True)) + r")\s*\("
+IMPORT_MODULES = ['hijridate', 'hijridate.convert', 'hijridate.helpers', 'hijridate.locales', 'hijridate.ummalqura']
+IMPORT_CHECK = r"(?<![\w.])(?:hijridate)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
 
 HIJRI_HELP = [
-    "# hijri - التاريخ الهجري",
-    "هجري_اليوم()                       - (سنة, شهر, يوم) هجري",
-    "هجري_من_ميلادي(2026, 11, 30)       - تحويل ميلادي لهجري",
-    "ميلادي_من_هجري(1445, 9, 1)         - تحويل هجري لميلادي",
-    "نسّق_هجري(1448, 6, 19)             - نص التاريخ",
-    "اسم_شهر_هجري(9) / عدد_ايام_شهر_هجري(سنة, شهر) / مدى_ام_القرى()",
-    "نوع='ام_القرى' (افتراضي، 1343-1500 هـ) أو نوع='جدولي' (حسابي، من غير حدود)",
+    "# hijri - مكتبة hijri: التاريخ الهجري والميلادي بالعربي",
 ]
 
-IMPORT_CHECK = r"_apl_hijri\."
-IMPORT_STATEMENT = ("from core.libraries import registry as _apl_reg; "
-                    "_apl_hijri = _apl_reg.module(next(e for e in _apl_reg.entries() if e['module'] == 'hijri_funcs'))")
+_HIJRI_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _hijri_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in HIJRI_CONSTS:
+        return HIJRI_CONSTS[word]
+    if word in HIJRI_FUNCS:
+        return HIJRI_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def HIJRI_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _HIJRI_TOKEN.sub(_hijri_replace, text)
