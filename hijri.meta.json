@@ -1,0 +1,81 @@
+{
+ "lib": "hijri",
+ "top": "hijridate",
+ "roots": [
+  "hijridate"
+ ],
+ "title": "مكتبة hijri: التاريخ الهجري والميلادي بالعربي",
+ "funcs": 37,
+ "consts": 1,
+ "mods": [
+  "hijridate",
+  "hijridate.convert",
+  "hijridate.helpers",
+  "hijridate.locales",
+  "hijridate.ummalqura"
+ ],
+ "dropped_syntax": [],
+ "dropped_unresolved": [],
+ "names_preserved": 0,
+ "names_added": 38,
+ "names_published_name_taken": [],
+ "func_items": {
+  "hijri_كونفيرت_جريجوريان": "hijridate.convert.Gregorian",
+  "hijri_كونفيرت_جريجوريان_إلى_جوليان": "hijridate.convert.Gregorian.to_julian",
+  "hijri_كونفيرت_جريجوريان_إلى_هيجري": "hijridate.convert.Gregorian.to_hijri",
+  "hijri_كونفيرت_جريجوريان_داتيتوبل": "hijridate.convert.Gregorian.datetuple",
+  "hijri_كونفيرت_جريجوريان_دميفورمات": "hijridate.convert.Gregorian.dmyformat",
+  "hijri_كونفيرت_جريجوريان_شهر_اسم": "hijridate.convert.Gregorian.month_name",
+  "hijri_كونفيرت_جريجوريان_فرومدات": "hijridate.convert.Gregorian.fromdate",
+  "hijri_كونفيرت_جريجوريان_نوتاتيون": "hijridate.convert.Gregorian.notation",
+  "hijri_كونفيرت_جريجوريان_يوم_اسم": "hijridate.convert.Gregorian.day_name",
+  "hijri_كونفيرت_هيجري": "hijridate.convert.Hijri",
+  "hijri_كونفيرت_هيجري_إلى_جريجوريان": "hijridate.convert.Hijri.to_gregorian",
+  "hijri_كونفيرت_هيجري_إلى_جوليان": "hijridate.convert.Hijri.to_julian",
+  "hijri_كونفيرت_هيجري_تودي": "hijridate.convert.Hijri.today",
+  "hijri_كونفيرت_هيجري_داتيتوبل": "hijridate.convert.Hijri.datetuple",
+  "hijri_كونفيرت_هيجري_دميفورمات": "hijridate.convert.Hijri.dmyformat",
+  "hijri_كونفيرت_هيجري_سنة_طول": "hijridate.convert.Hijri.year_length",
+  "hijri_كونفيرت_هيجري_شهر_اسم": "hijridate.convert.Hijri.month_name",
+  "hijri_كونفيرت_هيجري_شهر_طول": "hijridate.convert.Hijri.month_length",
+  "hijri_كونفيرت_هيجري_فروميسوفورمات": "hijridate.convert.Hijri.fromisoformat",
+  "hijri_كونفيرت_هيجري_نوتاتيون": "hijridate.convert.Hijri.notation",
+  "hijri_كونفيرت_هيجري_ويكدي": "hijridate.convert.Hijri.weekday",
+  "hijri_كونفيرت_هيجري_يسوفورمات": "hijridate.convert.Hijri.isoformat",
+  "hijri_كونفيرت_هيجري_يسويكدي": "hijridate.convert.Hijri.isoweekday",
+  "hijri_كونفيرت_هيجري_يوم_اسم": "hijridate.convert.Hijri.day_name",
+  "hijri_لوكاليس_ارابيك_لغة": "hijridate.locales.ArabicLocale",
+  "hijri_لوكاليس_بينجالي_لغة": "hijridate.locales.BengaliLocale",
+  "hijri_لوكاليس_توركيش_لغة": "hijridate.locales.TurkishLocale",
+  "hijri_لوكاليس_جلب_لغة": "hijridate.locales.get_locale",
+  "hijri_لوكاليس_لغة": "hijridate.locales.Locale",
+  "hijri_لوكاليس_لغة_جريجوريان_شهر_اسم": "hijridate.locales.Locale.gregorian_month_name",
+  "hijri_لوكاليس_لغة_شهر_اسم": "hijridate.locales.Locale.month_name",
+  "hijri_لوكاليس_لغة_يوم_اسم": "hijridate.locales.Locale.day_name",
+  "hijri_لوكاليس_ينجليش_لغة": "hijridate.locales.EnglishLocale",
+  "hijri_هيلبيرس_ترتيبي_إلى_جدن": "hijridate.helpers.ordinal_to_jdn",
+  "hijri_هيلبيرس_جدن_إلى_ترتيبي": "hijridate.helpers.jdn_to_ordinal",
+  "hijri_هيلبيرس_جدن_إلى_رجد": "hijridate.helpers.jdn_to_rjd",
+  "hijri_هيلبيرس_رجد_إلى_جدن": "hijridate.helpers.rjd_to_jdn"
+ },
+ "const_items": {
+  "hijri_ومالكورا_HIJRI_وفسيت": "hijridate.ummalqura.HIJRI_OFFSET"
+ },
+ "environment": {
+  "python": "3.10.12",
+  "packages": {
+   "hijridate": {
+    "distributions": null,
+    "paths": 38
+   }
+  }
+ },
+ "path_delta_by_root": {
+  "hijridate": {
+   "added": 38,
+   "removed": 0
+  }
+ },
+ "words_before": 0,
+ "words_after": 38
+}
